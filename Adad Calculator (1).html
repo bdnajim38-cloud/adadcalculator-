@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Adad calculator for Arabic and Urdu letter values (abjad). Type or paste text for its total value, letter and word counts, and a letter-by-letter breakdown with elements and levels. Available in Urdu and Bangla, with light and dark themes, five custom colours, editable values and history.">
+<title>Adad - عدد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --accent:#7a9200; --accent-text:#fff; --bg:#fdf9f0; --surface:#fff; --text:#2a2a24; --muted:#6f6f63; --border:#d6d0b8; --soft:#ece8d6; }
+  html[data-theme="dark"] { --bg:#141412; --surface:#1f1f1c; --text:#ece9dc; --muted:#9f9d90; --border:#3d3d36; --soft:#2a2a25; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:'Noto Naskh Arabic','Noto Sans Bengali',sans-serif; font-size:16px; line-height:1.7; transition:background .25s,color .25s; }
+  header { direction:ltr; display:flex; align-items:center; gap:12px; padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px; background:var(--accent); color:var(--accent-text); transition:background .25s; }
+  .title { margin:0; font-size:24px; font-weight:700; }
+  .icon-btn { background:none; border:0; color:inherit; font:inherit; font-size:22px; line-height:1; padding:8px; cursor:pointer; border-radius:8px; }
+  button:focus-visible, textarea:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .menu-btn { font-size:26px; font-weight:700; margin-inline-end:auto; }
+  main { max-width:580px; margin:0 auto; padding:24px 20px 28px; }
+  .row { display:flex; align-items:center; justify-content:space-between; }
+  .label { color:var(--muted); font-size:15px; }
+  .copy-btn { color:var(--accent); }
+  .value { font-size:76px; font-weight:700; color:var(--accent); line-height:1.3; margin:6px 0 2px; word-break:break-all; transition:color .25s; }
+  .info { color:var(--muted); font-size:15px; margin-bottom:8px; }
+  textarea { display:block; width:100%; min-height:180px; margin-top:14px; padding:16px; font:inherit; font-size:22px; line-height:1.9; color:var(--text); background:var(--surface); border:3px solid var(--accent); border-radius:16px; resize:vertical; transition:border-color .25s; }
+  textarea:focus { outline:none; box-shadow:0 0 0 3px var(--soft); }
+  .actions { display:flex; gap:10px; margin-top:16px; }
+  .btn { flex:1; padding:15px; font:inherit; font-size:18px; font-weight:700; border:0; border-radius:12px; cursor:pointer; }
+  .primary { background:var(--accent); color:var(--accent-text); transition:background .25s; }
+  .ghost { flex:none; width:100px; background:transparent; color:var(--muted); border:2px solid var(--border); font-size:16px; font-weight:400; }
+  .hint { color:var(--muted); font-size:14px; margin-top:12px; }
+  .hist { margin-top:26px; }
+  .hist-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .hist h2 { margin:0; font-size:17px; }
+  .link { background:none; border:0; color:var(--accent); font:inherit; font-size:14px; cursor:pointer; padding:4px; }
+  .hitem { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:12px 14px; margin-bottom:8px; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:12px; font:inherit; cursor:pointer; text-align:start; }
+  .hitem .ht { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; }
+  .hitem .hv { color:var(--accent); font-weight:700; }
+  .empty { color:var(--muted); font-size:14px; }
+  .elements { margin-top:28px; padding-top:14px; border-top:1px solid var(--border); font-size:13px; color:var(--muted); }
+  .elements h3 { margin:0 0 6px; font-size:13px; font-weight:600; }
+  .elements p { margin:0 0 4px; line-height:1.9; }
+  .elements b { color:var(--text); font-weight:600; }
+  .privacy { color:var(--muted); font-size:12px; margin-top:12px; }
+
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.35); opacity:0; pointer-events:none; transition:opacity .25s; z-index:10; }
+  .overlay.show { opacity:1; pointer-events:auto; }
+  .menu { position:fixed; top:0; bottom:0; left:0; width:min(310px,85vw); padding:20px; overflow-y:auto; background:var(--surface); color:var(--text); box-shadow:2px 0 14px rgba(0,0,0,.2); transform:translateX(-105%); transition:transform .25s; z-index:20; }
+  .menu.open { transform:none; }
+  .menu-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; font-weight:700; font-size:18px; }
+  .menu section { margin-bottom:26px; }
+  .menu h3 { margin:0 0 10px; font-size:14px; color:var(--muted); font-weight:600; }
+  .seg { display:flex; background:var(--soft); border-radius:30px; padding:4px; gap:4px; }
+  .seg button { flex:1; padding:10px 8px; font:inherit; font-size:15px; color:var(--text); background:none; border:0; border-radius:30px; cursor:pointer; }
+  .seg button.on { background:var(--accent); color:var(--accent-text); }
+  .swatches { display:flex; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+  .sw { width:44px; height:44px; padding:0; border-radius:50%; border:3px solid transparent; cursor:pointer; }
+  .sw.on { border-color:var(--text); box-shadow:inset 0 0 0 3px var(--surface); }
+  .menu .btn { width:100%; flex:none; }
+
+  dialog { width:min(520px,94vw); max-height:86vh; padding:20px; border:0; border-radius:18px; background:var(--surface); color:var(--text); }
+  dialog::backdrop { background:rgba(0,0,0,.4); }
+  .dlg-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; font-weight:700; font-size:19px; }
+  .scroll { overflow-y:auto; max-height:60vh; }
+  .big-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:12px; }
+  .card { background:var(--soft); border-radius:16px; padding:14px 8px; text-align:center; }
+  .card .ch { display:block; font-size:54px; line-height:1.3; color:var(--accent); }
+  .card .nm { display:block; font-size:15px; font-weight:600; }
+  .card .num { display:block; font-size:30px; font-weight:700; margin:4px 0; }
+  .card .sub { display:block; font-size:12px; color:var(--muted); }
+  .erow { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+  .erow .ch { font-size:26px; color:var(--accent); width:40px; text-align:center; }
+  .erow .nm { flex:1; color:var(--muted); font-size:14px; }
+  .erow input { width:100px; padding:6px 8px; font:inherit; color:var(--text); background:var(--soft); border:1px solid var(--border); border-radius:8px; text-align:center; }
+  .dlg-foot { display:flex; gap:10px; margin-top:14px; }
+  .dlg-foot .btn { font-size:16px; padding:12px; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--text); color:var(--bg); padding:10px 18px; border-radius:20px; opacity:0; transition:all .25s; pointer-events:none; z-index:30; font-size:15px; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <button id="menuBtn" class="icon-btn menu-btn" aria-label="Menu">⋮</button>
+  <h1 class="title" data-i18n="appName"></h1>
+</header>
+
+<main>
+  <div class="row">
+    <span class="label" data-i18n="adadValue"></span>
+    <button id="copyBtn" class="icon-btn copy-btn" data-i18n-title="copy" aria-label="Copy">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    </button>
+  </div>
+
+  <div class="value" id="value">۰</div>
+  <div class="info"><span id="lc">۰</span> <span data-i18n="letters"></span> · <span id="wc">۰</span> <span data-i18n="words"></span></div>
+
+  <textarea id="input" dir="rtl" spellcheck="false"></textarea>
+
+  <div class="actions">
+    <button id="detailsBtn" class="btn primary" data-i18n="details"></button>
+    <button id="saveBtn" class="btn ghost" data-i18n="save"></button>
+    <button id="clearBtn" class="btn ghost" data-i18n="clear"></button>
+  </div>
+  <p class="hint" data-i18n="hint"></p>
+
+  <section class="hist">
+    <div class="hist-head">
+      <h2 data-i18n="hist"></h2>
+      <button id="clearHist" class="link" data-i18n="clearHist"></button>
+    </div>
+    <div id="histList"></div>
+  </section>
+
+  <section class="elements">
+    <h3 data-i18n="elements"></h3>
+    <div id="elemBox"></div>
+  </section>
+
+  <p class="privacy" data-i18n="privacy"></p>
+</main>
+
+<div id="overlay" class="overlay"></div>
+
+<aside id="menu" class="menu" aria-label="Settings">
+  <div class="menu-head">
+    <span data-i18n="menu"></span>
+    <button id="closeMenu" class="icon-btn" aria-label="Close">✕</button>
+  </div>
+  <section>
+    <h3 data-i18n="language"></h3>
+    <div class="seg">
+      <button data-lang="bn">বাংলা</button>
+      <button data-lang="ur">اردو</button>
+    </div>
+  </section>
+  <section>
+    <h3 data-i18n="theme"></h3>
+    <div class="seg">
+      <button data-th="dark" data-i18n="dark"></button>
+      <button data-th="light" data-i18n="light"></button>
+    </div>
+  </section>
+  <section>
+    <h3 data-i18n="customTheme"></h3>
+    <div id="swatches" class="swatches"></div>
+    <button id="applyBtn" class="btn primary" data-i18n="applyNow"></button>
+  </section>
+  <section>
+    <h3 data-i18n="values"></h3>
+    <button id="editBtn" class="btn primary" data-i18n="edit"></button>
+  </section>
+</aside>
+
+<dialog id="dlg">
+  <div class="dlg-head">
+    <span data-i18n="detailsTitle"></span>
+    <button id="dlgClose" class="icon-btn" data-i18n-title="close" aria-label="Close">✕</button>
+  </div>
+  <div id="dlgBody" class="scroll big-grid"></div>
+</dialog>
+
+<dialog id="edlg">
+  <div class="dlg-head">
+    <span data-i18n="editTitle"></span>
+    <button id="edClose" class="icon-btn" data-i18n-title="close" aria-label="Close">✕</button>
+  </div>
+  <div id="edBody" class="scroll"></div>
+  <div class="dlg-foot">
+    <button id="edReset" class="btn ghost" style="width:auto;flex:1" data-i18n="reset"></button>
+    <button id="edDone" class="btn primary" data-i18n="done"></button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const T = {
+  ur: {
+    appName:"عدد", adadValue:"عدد کی قدر", letters:"حروف", words:"الفاظ",
+    placeholder:"عربی یا اردو متن لکھیں یا پیسٹ کریں",
+    details:"تفصیل دیکھیں", save:"محفوظ کریں", clear:"صاف کریں", copy:"کاپی کریں",
+    menu:"مینو", language:"زبان", theme:"تھیم", dark:"ڈارک موڈ", light:"لائٹ موڈ",
+    customTheme:"اپنی تھیم", applyNow:"ابھی سب پر لاگو کریں",
+    values:"حروف کی قدریں", edit:"قدریں تبدیل کریں", editTitle:"حروف کی قدریں",
+    reset:"ڈیفالٹ بحال کریں", done:"ہو گیا",
+    detailsTitle:"حروف کا تفصیلی حساب", close:"بند کریں",
+    hist:"تاریخچہ", clearHist:"تاریخچہ صاف کریں", histEmpty:"ابھی کوئی محفوظ حساب نہیں",
+    saved:"محفوظ ہو گیا", copied:"کاپی ہو گیا", applied:"رنگ لاگو ہو گیا", estimated:"اندازاً", noLetters:"کوئی شمار ہونے والا حرف نہیں",
+    elements:"عناصر اور درجات",
+    hint:"قدریں ابجد کے نظام کے مطابق شمار ہوتی ہیں۔ اعراب خود بخود نظر انداز ہوتے ہیں۔ اردو کے مخصوص حروف کی قدر اور عنصر اندازاً ہیں اور کارڈ میں نشان زد ہیں۔",
+    privacy:"تمام حساب آپ کے اپنے آلے پر ہوتا ہے، کوئی متن کہیں نہیں بھیجا جاتا۔",
+    colors:["سبز","جامنی","فیروزی","گلابی","نارنجی"],
+    elemNames:["آتشی","بادی","آبی","خاکی"],
+    levelNames:["مرتبہ","درجہ","دقیقہ","ثانیہ","ثالثہ","رابعہ","خامسہ"]
+  },
+  bn: {
+    appName:"আদাদ", adadValue:"আদাদ মান", letters:"অক্ষর", words:"শব্দ",
+    placeholder:"আরবি বা উর্দু লেখা লিখুন বা পেস্ট করুন",
+    details:"বিস্তারিত দেখুন", save:"সংরক্ষণ", clear:"মুছুন", copy:"কপি করুন",
+    menu:"মেনু", language:"ভাষা", theme:"থিম", dark:"ডার্ক মোড", light:"লাইট মোড",
+    customTheme:"কাস্টম থিম", applyNow:"এখনই সব জায়গায় প্রয়োগ করুন",
+    values:"অক্ষরের মান", edit:"মান পরিবর্তন করুন", editTitle:"অক্ষরের মান",
+    reset:"ডিফল্টে ফেরান", done:"হয়েছে",
+    detailsTitle:"অক্ষরভিত্তিক বিস্তারিত হিসাব", close:"বন্ধ করুন",
+    hist:"ইতিহাস", clearHist:"ইতিহাস মুছুন", histEmpty:"এখনো কোনো সংরক্ষিত হিসাব নেই",
+    saved:"সংরক্ষিত হয়েছে", copied:"কপি হয়েছে", applied:"রং প্রয়োগ হয়েছে", estimated:"অনুমিত", noLetters:"কোনো গণনাযোগ্য অক্ষর নেই",
+    elements:"উপাদান ও স্তর",
+    hint:"মানগুলো আবজাদ পদ্ধতিতে গণনা করা হয়। হরকত আপনা-আপনি বাদ যায়। উর্দু-বিশেষ অক্ষরের মান ও উপাদান অনুমিত এবং কার্ডে চিহ্নিত।",
+    privacy:"সব হিসাব আপনার ডিভাইসেই হয়, কোনো লেখা কোথাও পাঠানো হয় না।",
+    colors:["সবুজ","বেগুনি","ফিরোজা","গোলাপি","কমলা"],
+    elemNames:["آتشی","بادی","آبی","خاکی"],
+    levelNames:["مرتبہ","درجہ","دقیقہ","ثانیہ","ثالثہ","رابعہ","خامسہ"]
+  }
+};
+
+// [letter, name, value, element index, level index]
+// Arabic letters and the chart (جدول نمبر ۱) define element and level. Urdu-only letters take them from their base letter.
+const LET = [
+  ['ا','ألف',1,0,0], ['ب','باء',2,1,0], ['پ','پے',2,1,0], ['ج','جيم',3,2,0], ['چ','چے',3,2,0],
+  ['د','دال',4,3,0], ['ڈ','ڈال',4,3,0],
+  ['ه','هاء',5,0,1], ['ہ','ہے',5,0,1], ['و','واو',6,1,1], ['ز','زاي',7,2,1], ['ژ','ژے',7,2,1],
+  ['ح','حاء',8,3,1],
+  ['ط','طاء',9,0,2], ['ٹ','ٹے',9,0,2], ['ي','ياء',10,1,2], ['ی','یے',10,1,2], ['ے','بڑی یے',10,1,2],
+  ['ك','كاف',20,2,2], ['ک','کاف',20,2,2], ['گ','گاف',20,2,2], ['ل','لام',30,3,2],
+  ['م','ميم',40,0,3], ['ن','نون',50,1,3], ['ں','نون غنہ',50,1,3], ['س','سين',60,2,3], ['ع','عين',70,3,3],
+  ['ف','فاء',80,0,4], ['ص','صاد',90,1,4], ['ق','قاف',100,2,4], ['ر','راء',200,3,4], ['ڑ','ڑے',200,3,4],
+  ['ش','شين',300,0,5], ['ت','تاء',400,1,5], ['ث','ثاء',500,2,5], ['خ','خاء',600,3,5],
+  ['ذ','ذال',700,0,6], ['ض','ضاد',800,1,6], ['ظ','ظاء',900,2,6], ['غ','غين',1000,3,6]
+];
+const ESTIMATED = new Set(["پ","ٹ","چ","ڈ","ڑ","ژ","گ","ں","ے","ہ","ک","ی"]);
+const DATA = {};
+LET.forEach(([c, name, v, e, l]) => DATA[c] = { name, v, e, l, est: ESTIMATED.has(c) });
+
+// Letters as shown in the chart, grouped by element (for the small footer)
+const CHART_ELEMS = [
+  ['ا','ه','ط','م','ف','ش','ذ'],
+  ['ب','و','ي','ن','ص','ت','ض'],
+  ['ج','ز','ك','س','ق','ث','ظ'],
+  ['د','ح','ل','ع','ر','خ','غ']
+];
+
+const COLORS = ["#7a9200","#7b4fd6","#0f8b8d","#c2185b","#e67e22"];
+const DIGITS = { ur:"۰۱۲۳۴۵۶۷۸۹", bn:"০১২৩৪৫৬৭৮৯" };
+
+const state = { lang:"ur", theme:"light", color:COLORS[0], custom:{}, hist:[] };
+try { Object.assign(state, JSON.parse(localStorage.getItem("adadCalc")) || {}); } catch (e) {}
+state.custom = Object.fromEntries(Object.entries(state.custom || {}).filter(([k, v]) => DATA[k] && typeof v === "number"));
+state.hist = (state.hist || []).filter(h => h && typeof h.t === "string" && typeof h.v === "number");
+let pending = state.color;
+let lastLetters = [];
+let lastTotal = 0;
+
+const $ = id => document.getElementById(id);
+const input = $("input");
+const t = k => T[state.lang][k];
+const num = n => String(n).replace(/\d/g, d => DIGITS[state.lang][+d]);
+const toAscii = s => s.replace(/[۰-۹০-৯]/g, c => { const k = DIGITS.ur.indexOf(c); return k >= 0 ? k : DIGITS.bn.indexOf(c); });
+const save = () => { try { localStorage.setItem("adadCalc", JSON.stringify(state)); } catch (e) {} };
+const valOf = ch => (state.custom[ch] != null ? state.custom[ch] : DATA[ch].v);
+
+function normalize(text) {
+  return text
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ؤ/g, "و")
+    .replace(/[ئى]/g, "ی")
+    .replace(/ة/g, "ه");
+}
+
+function calculate() {
+  const text = normalize(input.value);
+  let total = 0;
+  lastLetters = [];
+  for (const ch of text) {
+    if (DATA[ch]) { total += valOf(ch); lastLetters.push(ch); }
+  }
+  lastTotal = total;
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  $("value").textContent = num(total);
+  $("lc").textContent = num(lastLetters.length);
+  $("wc").textContent = num(words);
+}
+
+function showDetails() {
+  const body = $("dlgBody");
+  body.innerHTML = "";
+  if (!lastLetters.length) {
+    body.innerHTML = `<p>${t("noLetters")}</p>`;
+  } else {
+    lastLetters.forEach(ch => {
+      const d = DATA[ch];
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<span class="ch">${ch}</span><span class="nm">${d.name}</span><span class="num">${num(valOf(ch))}</span><span class="sub">${t("elemNames")[d.e]} · ${t("levelNames")[d.l]}${d.est ? " · " + t("estimated") : ""}</span>`;
+      body.appendChild(card);
+    });
+  }
+  $("dlg").showModal();
+}
+
+function openEditor() {
+  const body = $("edBody");
+  body.innerHTML = "";
+  Object.keys(DATA).forEach(ch => {
+    const row = document.createElement("div");
+    row.className = "erow";
+    row.innerHTML = `<span class="ch">${ch}</span><span class="nm">${DATA[ch].name}</span><input type="text" inputmode="numeric" data-ch="${ch}" value="${num(valOf(ch))}">`;
+    body.appendChild(row);
+  });
+  body.querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => {
+    const s = toAscii(inp.value.trim());
+    if (/^\d+$/.test(s)) {
+      state.custom[inp.dataset.ch] = +s;
+      save(); calculate();
+    }
+  }));
+  $("edlg").showModal();
+}
+
+function renderElements() {
+  const box = $("elemBox");
+  box.innerHTML = "";
+  CHART_ELEMS.forEach((letters, i) => {
+    const p = document.createElement("p");
+    p.innerHTML = `<b>${t("elemNames")[i]}:</b> ${letters.join("  ")}`;
+    box.appendChild(p);
+  });
+}
+
+function saveToHistory() {
+  const text = input.value.trim();
+  if (!text) return;
+  state.hist = state.hist.filter(h => h.t !== text);
+  state.hist.unshift({ t: text.slice(0, 120), v: lastTotal });
+  state.hist = state.hist.slice(0, 10);
+  save(); renderHist();
+  toast(t("saved"));
+}
+
+function renderHist() {
+  const list = $("histList");
+  list.innerHTML = "";
+  if (!state.hist.length) {
+    list.innerHTML = `<p class="empty">${t("histEmpty")}</p>`;
+    return;
+  }
+  state.hist.forEach(h => {
+    const b = document.createElement("button");
+    b.className = "hitem";
+    b.innerHTML = `<span class="ht" dir="auto">${h.t}</span><span class="hv">${num(h.v)}</span>`;
+    b.onclick = () => { input.value = h.t; calculate(); };
+    list.appendChild(b);
+  });
+}
+
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove("show"), 1500);
+}
+
+function renderSwatches() {
+  const box = $("swatches");
+  box.innerHTML = "";
+  COLORS.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.className = "sw" + (c === pending ? " on" : "");
+    b.style.background = c;
+    b.title = t("colors")[i];
+    b.setAttribute("aria-label", t("colors")[i]);
+    b.onclick = () => { pending = c; renderSwatches(); };
+    box.appendChild(b);
+  });
+}
+
+function applyAll() {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === "ur" ? "rtl" : "ltr";
+  document.documentElement.dataset.theme = state.theme;
+  document.documentElement.style.setProperty("--accent", state.color);
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-title]").forEach(el => el.title = t(el.dataset.i18nTitle));
+  input.placeholder = t("placeholder");
+  document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === state.lang));
+  document.querySelectorAll("[data-th]").forEach(b => b.classList.toggle("on", b.dataset.th === state.theme));
+  renderSwatches();
+  renderElements();
+  renderHist();
+  calculate();
+}
+
+function openMenu(on) {
+  $("menu").classList.toggle("open", on);
+  $("overlay").classList.toggle("show", on);
+}
+
+input.addEventListener("input", calculate);
+$("clearBtn").onclick = () => { input.value = ""; calculate(); input.focus(); };
+$("detailsBtn").onclick = showDetails;
+$("saveBtn").onclick = saveToHistory;
+$("clearHist").onclick = () => { state.hist = []; save(); renderHist(); };
+$("dlgClose").onclick = () => $("dlg").close();
+$("menuBtn").onclick = () => openMenu(true);
+$("closeMenu").onclick = () => openMenu(false);
+$("overlay").onclick = () => openMenu(false);
+$("copyBtn").onclick = () => {
+  navigator.clipboard?.writeText($("value").textContent).catch(() => {});
+  toast(t("copied"));
+};
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { state.lang = b.dataset.lang; save(); applyAll(); });
+document.querySelectorAll("[data-th]").forEach(b => b.onclick = () => { state.theme = b.dataset.th; save(); applyAll(); });
+$("applyBtn").onclick = () => { state.color = pending; save(); applyAll(); toast(t("applied")); };
+$("editBtn").onclick = () => { openMenu(false); openEditor(); };
+$("edClose").onclick = $("edDone").onclick = () => $("edlg").close();
+$("edReset").onclick = () => { state.custom = {}; save(); openEditor(); calculate(); };
+
+applyAll();
+</script>
+</body>
+</html>
